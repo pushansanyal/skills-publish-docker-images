@@ -38,6 +38,7 @@ let currentPiece = null;
 let currentX = 0;
 let currentY = 0;
 let score = 0;
+let highScore = 0;
 let gameOver = false;
 let isPaused = false;
 let dropCounter = 0;
@@ -47,6 +48,12 @@ let targetPattern = null;
 
 // Initialize game
 function init() {
+  try {
+    highScore = Number(localStorage.getItem("stackOverflownHighScore")) || 0;
+  } catch {
+    highScore = 0;
+  }
+  document.getElementById("high-score").textContent = highScore;
   canvas = document.getElementById("gameCanvas");
   ctx = canvas.getContext("2d");
   patternCanvas = document.getElementById("patternCanvas");
@@ -307,6 +314,15 @@ function clearPattern(startRow, startCol) {
 // Update score display
 function updateScore() {
   document.getElementById("score").textContent = score;
+  if (score > highScore) {
+    highScore = score;
+    document.getElementById("high-score").textContent = highScore;
+    try {
+      localStorage.setItem("stackOverflownHighScore", String(highScore));
+    } catch {
+      // The game remains playable when storage is unavailable.
+    }
+  }
 }
 
 // Handle keyboard input
@@ -345,7 +361,8 @@ function handleKeyPress(e) {
 // Toggle pause
 function togglePause() {
   isPaused = !isPaused;
-  document.getElementById("status").textContent = isPaused ? "Paused" : "Playing...";
+  const status = document.getElementById("status");
+  if (status) status.textContent = isPaused ? "Paused" : "Playing...";
 }
 
 // End game
